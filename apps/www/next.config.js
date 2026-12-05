@@ -1,3 +1,4 @@
+const path = require("path");
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
   enabled: process.env.ANALYZE === "true",
 });
@@ -9,6 +10,7 @@ const config = {
   output: "export",
   reactStrictMode: false,
   productionBrowserSourceMaps: true,
+  transpilePackages: ["jsoncrack-react"],
   compiler: {
     styledComponents: true,
   },
@@ -21,6 +23,13 @@ const config = {
   },
   webpack: (config, { isServer }) => {
     config.resolve.fallback = { fs: false };
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "jsoncrack-react/style.css": path.resolve(
+        __dirname,
+        "../../packages/jsoncrack-react/dist/index.css"
+      ),
+    };
     config.output.webassemblyModuleFilename = "static/wasm/[modulehash].wasm";
     config.experiments = { asyncWebAssembly: true, layers: true };
 
