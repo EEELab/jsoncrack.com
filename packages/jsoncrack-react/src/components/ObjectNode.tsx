@@ -1,10 +1,22 @@
 import React from "react";
 import type { JSONPath } from "jsonc-parser";
-import type { NodeData } from "../types";
+import type { NodeData, NodeRow } from "../types";
 import { isPathCollapsed, useCollapseContext } from "./CollapseContext";
 import styles from "./Node.module.css";
 import { TextRenderer } from "./TextRenderer";
 import { getTextColor } from "./nodeStyles";
+
+/**
+ * TASK-04（REQ-025 / AC-12）：四种直接状态的非颜色标识符号，与
+ * apps/www 的 DiffResultPanel 图例保持一致。仅当 diffStatus 有值时渲染；
+ * 单输入 / editor 链路 diffStatus 为 undefined，行为零变化。
+ */
+export const DIFF_STATUS_SYMBOLS: Record<NonNullable<NodeRow["diffStatus"]>, string> = {
+  added: "+",
+  removed: "−",
+  changed: "~",
+  unchanged: "=",
+};
 
 type ObjectNodeProps = {
   node: NodeData;
@@ -65,6 +77,12 @@ const Row = ({ row, x, y, index, parentPath }: RowProps) => {
       data-x={x}
       data-y={y + rowPosition}
     >
+      {/* TASK-04（REQ-025 / AC-12）：状态符号徽标；diffStatus 为 undefined 时不渲染。 */}
+      {row.diffStatus !== undefined && (
+        <span className={styles.diffBadge} data-diff-status={row.diffStatus} title={row.diffStatus}>
+          {DIFF_STATUS_SYMBOLS[row.diffStatus]}
+        </span>
+      )}
       {isContainer && rowPath && (
         <span
           role="button"
@@ -139,7 +157,10 @@ const areRowsEqual = (prevRows: NodeData["text"], nextRows: NodeData["text"]) =>
       prevRow.value !== nextRow.value ||
       prevRow.type !== nextRow.type ||
       prevRow.childrenCount !== nextRow.childrenCount ||
-      !areRowTargetsEqual(prevRow.to, nextRow.to)
+      !areRowTargetsEqual(prevRow.to, nextRow.to) ||
+      // TASK-02：可选差异字段参与 memo 比较；不传时 undefined === undefined，行为不变。
+      prevRow.diffStatus !== nextRow.diffStatus ||
+      prevRow.hasDiffDescendant !== nextRow.hasDiffDescendant
     ) {
       return false;
     }
@@ -163,7 +184,10 @@ const propsAreEqual = (prev: ObjectNodeProps, next: ObjectNodeProps) => {
     prev.node.width === next.node.width &&
     prev.node.height === next.node.height &&
     arePathsEqual(prev.node.path, next.node.path) &&
-    areRowsEqual(prev.node.text, next.node.text)
+    areRowsEqual(prev.node.text, next.node.text) &&
+    // TASK-02：节点级可选差异字段；不传时 undefined === undefined，行为不变。
+    prev.node.diffStatus === next.node.diffStatus &&
+    prev.node.hasDiffDescendant === next.node.hasDiffDescendant
   );
 };
 

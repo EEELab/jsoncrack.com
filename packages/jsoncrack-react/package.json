@@ -26,6 +26,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./diff": {
+      "types": "./dist/diff/index.d.ts",
+      "import": "./dist/diff.js"
+    },
     "./style.css": "./dist/index.css"
   },
   "files": [

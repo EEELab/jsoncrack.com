@@ -94,3 +94,43 @@
   background: rgba(22, 163, 74, 0.55);
   box-shadow: inset 3px 0 0 #15803d;
 }
+
+/*
+ * TASK-04（REQ-025 / AC-12）：差异状态符号徽标。四种状态除颜色外各有独立
+ * 符号（added "+"、removed "−"、changed "~"、unchanged "="），去色/灰度下
+ * 仍可辨认；颜色仅作辅助。宽度与 src/diff/mergedGraph.ts 的 DIFF_BADGE_WIDTH
+ * （14px + 2x1px border + 6px margin = 22px）保持一致，节点已为其预留宽度。
+ * diffStatus 为 undefined 时组件不渲染本徽标，单输入 / editor 链路零变化。
+ */
+.diffBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.diffBadge[data-diff-status="added"] {
+  color: #16a34a;
+}
+
+.diffBadge[data-diff-status="removed"] {
+  color: #dc2626;
+}
+
+.diffBadge[data-diff-status="changed"] {
+  color: #d97706;
+}
+
+.diffBadge[data-diff-status="unchanged"] {
+  color: #6b7280;
+  opacity: 0.75;
+}

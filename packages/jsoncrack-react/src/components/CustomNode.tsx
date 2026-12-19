@@ -35,12 +35,15 @@ const CustomNodeBase = ({ onNodeClick, ...nodeProps }: CustomNodeProps) => {
         strokeWidth: 1,
       }}
     >
-      {({ node, x, y }) => {
-        if (nodeProps.properties.text[0]?.key == null) {
-          return <TextNode node={nodeProps.properties as NodeData} x={x} y={y} />;
+      {({ x, y }) => {
+        // TASK-02：统一从 nodeProps.properties 取完整 NodeData（含可选差异字段），
+        // 保证 TextNode / ObjectNode 拿到同一份数据；不传差异字段时行为与改动前一致。
+        const data = nodeProps.properties as NodeData;
+        if (data.text[0]?.key == null) {
+          return <TextNode node={data} x={x} y={y} />;
         }
 
-        return <ObjectNode node={node as NodeData} x={x} y={y} />;
+        return <ObjectNode node={data} x={x} y={y} />;
       }}
     </Node>
   );

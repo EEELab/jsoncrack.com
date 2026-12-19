@@ -89,6 +89,17 @@ export const Navbar = () => {
           <Button
             component={Link}
             prefetch={false}
+            href="/diff"
+            variant="subtle"
+            color="black"
+            size="md"
+            radius="md"
+          >
+            Diff
+          </Button>
+          <Button
+            component={Link}
+            prefetch={false}
             href="/docs"
             variant="subtle"
             color="black"
